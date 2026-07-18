@@ -1,0 +1,50 @@
+{
+  "Logistic Regression": {
+    "best_params": {
+      "class_weight": "balanced",
+      "C": "0.1"
+    },
+    "cv_f1_score_on_subsample": 0.5697,
+    "search_time_sec": 0.3,
+    "final_fit_time_sec": 0.1
+  },
+  "K-Nearest Neighbors": {
+    "best_params": {
+      "weights": "distance",
+      "n_neighbors": "7"
+    },
+    "cv_f1_score_on_subsample": 0.4984,
+    "search_time_sec": 0.7,
+    "final_fit_time_sec": 0.0
+  },
+  "Random Forest": {
+    "best_params": {
+      "n_estimators": "150",
+      "min_samples_leaf": "3",
+      "max_depth": "10",
+      "class_weight": "balanced"
+    },
+    "cv_f1_score_on_subsample": 0.6359,
+    "search_time_sec": 15.5,
+    "final_fit_time_sec": 3.8
+  },
+  "XGBoost": {
+    "best_params": {
+      "n_estimators": "250",
+      "max_depth": "5",
+      "learning_rate": "0.03"
+    },
+    "cv_f1_score_on_subsample": 0.6267,
+    "search_time_sec": 3.0,
+    "final_fit_time_sec": 0.8
+  },
+  "Neural Network (ANN)": {
+    "best_params": {
+      "hidden_layer_sizes": "(64,)",
+      "alpha": "0.0001"
+    },
+    "cv_f1_score_on_subsample": 0.5011,
+    "search_time_sec": 4.0,
+    "final_fit_time_sec": 1.5
+  }
+}

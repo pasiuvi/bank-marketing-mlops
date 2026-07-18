@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+*.egg-info/
+
+# Data (large files, don't commit raw data to Git)
+data/*.csv
+!data/.gitkeep
+
+# Model files (large binary files, tracked via MLflow / model registry instead)
+outputs/models/*.pkl
+!outputs/models/.gitkeep
+code/05_api/models/*.pkl
+
+# MLflow local tracking store
+mlruns/
+mlflow.db
+
+# Monitoring logs (grow over time, not source code)
+code/monitoring/logs/*.csv
+!code/monitoring/logs/.gitkeep
+
+# OS / editor junk
+.DS_Store
+.vscode/
+*.log

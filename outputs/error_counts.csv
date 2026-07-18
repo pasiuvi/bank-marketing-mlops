@@ -1,0 +1,5 @@
+outcome,count
+True Negative,6826
+True Positive,693
+False Positive,482
+False Negative,235

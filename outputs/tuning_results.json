@@ -5,8 +5,8 @@
       "C": "0.1"
     },
     "cv_f1_score_on_subsample": 0.5697,
-    "search_time_sec": 0.3,
-    "final_fit_time_sec": 0.1
+    "search_time_sec": 0.2,
+    "final_fit_time_sec": 0.0
   },
   "K-Nearest Neighbors": {
     "best_params": {
@@ -14,19 +14,19 @@
       "n_neighbors": "7"
     },
     "cv_f1_score_on_subsample": 0.4984,
-    "search_time_sec": 0.7,
+    "search_time_sec": 1.6,
     "final_fit_time_sec": 0.0
   },
   "Random Forest": {
     "best_params": {
-      "n_estimators": "150",
-      "min_samples_leaf": "3",
-      "max_depth": "10",
+      "n_estimators": "250",
+      "min_samples_leaf": "1",
+      "max_depth": "16",
       "class_weight": "balanced"
     },
-    "cv_f1_score_on_subsample": 0.6359,
-    "search_time_sec": 15.5,
-    "final_fit_time_sec": 3.8
+    "cv_f1_score_on_subsample": 0.6402,
+    "search_time_sec": 11.5,
+    "final_fit_time_sec": 5.7
   },
   "XGBoost": {
     "best_params": {
@@ -35,8 +35,8 @@
       "learning_rate": "0.03"
     },
     "cv_f1_score_on_subsample": 0.6267,
-    "search_time_sec": 3.0,
-    "final_fit_time_sec": 0.8
+    "search_time_sec": 2.0,
+    "final_fit_time_sec": 0.2
   },
   "Neural Network (ANN)": {
     "best_params": {
@@ -44,7 +44,7 @@
       "alpha": "0.0001"
     },
     "cv_f1_score_on_subsample": 0.5011,
-    "search_time_sec": 4.0,
-    "final_fit_time_sec": 1.5
+    "search_time_sec": 2.3,
+    "final_fit_time_sec": 0.8
   }
 }

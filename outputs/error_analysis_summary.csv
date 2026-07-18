@@ -1,8 +1,8 @@
 ,False Negative (missed sale),True Positive (correctly caught),False Positive (wasted call),True Negative (correctly skipped)
-age,0.018,0.048,0.063,-0.006
-duration,0.587,1.422,1.493,-0.261
-duration_per_contact,0.504,1.244,1.313,-0.236
-campaign,-0.118,-0.229,-0.273,0.058
-total_contacts,-0.058,-0.032,-0.175,0.027
-economic_pressure_index,-0.575,-0.694,-0.487,0.136
-was_contacted_before,0.167,1.118,0.335,-0.138
+age,0.0,0.051,0.058,-0.007
+duration,0.658,1.355,1.379,-0.277
+duration_per_contact,0.571,1.183,1.141,-0.244
+campaign,-0.111,-0.225,-0.212,0.058
+total_contacts,-0.049,-0.036,-0.138,0.026
+economic_pressure_index,-0.508,-0.704,-0.469,0.144
+was_contacted_before,0.054,1.092,0.299,-0.142

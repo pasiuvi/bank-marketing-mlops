@@ -15,6 +15,9 @@ test page (this comes free with FastAPI, no extra setup needed).
 """
 
 import json
+import os
+import csv
+import time
 import joblib
 import numpy as np
 import pandas as pd
@@ -30,11 +33,12 @@ app = FastAPI(
 # ---------------------------------------------------------------
 # LOAD MODEL + PREPROCESSING ARTIFACTS (done once, when the API starts)
 # ---------------------------------------------------------------
-MODEL = joblib.load("models/random_forest.pkl")
-SCALER = joblib.load("models/scaler.pkl")
-PIPELINE = joblib.load("models/feature_pipeline.pkl")
+MODELS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models")
+MODEL = joblib.load(os.path.join(MODELS_DIR, "random_forest.pkl"))
+SCALER = joblib.load(os.path.join(MODELS_DIR, "scaler.pkl"))
+PIPELINE = joblib.load(os.path.join(MODELS_DIR, "feature_pipeline.pkl"))
 
-with open("models/threshold_summary.json") as f:
+with open(os.path.join(MODELS_DIR, "threshold_summary.json")) as f:
     THRESHOLD = json.load(f)["best_threshold"]
 
 LABEL_ENCODERS = PIPELINE["label_encoders"]
@@ -87,6 +91,11 @@ def build_features(payload: CustomerRequest) -> pd.DataFrame:
         "job": payload.job,
         "marital": payload.marital,
         "education": payload.education,
+        "default": payload.default,
+        "housing": payload.housing,
+        "loan": payload.loan,
+        "contact": payload.contact,
+        "month": payload.month,
         "day_of_week": payload.day_of_week,
         "campaign": payload.campaign,
         "pdays": payload.pdays,
@@ -131,6 +140,34 @@ def root():
     return {"message": "Bank Term Deposit Prediction API is running. Visit /docs to test it."}
 
 
+LOG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "monitoring", "logs")
+LOG_FILE = os.path.join(LOG_DIR, "prediction_log.csv")
+
+
+def log_prediction(payload: "CustomerRequest", probability: float):
+    """Appends every prediction to a local log file - this is the raw data
+    the monitoring/check_drift.py script later analyses to detect data
+    drift (has the customer mix changed?) and to track the model's real
+    predicted-yes rate over time. In a full production system this would
+    write to CloudWatch or a database instead of a local CSV, but the same
+    principle applies: every prediction should be recorded somewhere."""
+    try:
+        os.makedirs(LOG_DIR, exist_ok=True)
+        file_exists = os.path.exists(LOG_FILE)
+        with open(LOG_FILE, "a", newline="") as f:
+            writer = csv.writer(f)
+            if not file_exists:
+                writer.writerow(["timestamp", "age", "job", "duration", "campaign",
+                                  "poutcome", "euribor3m", "predicted_probability"])
+            writer.writerow([
+                time.strftime("%Y-%m-%d %H:%M:%S"), payload.age, payload.job,
+                payload.duration, payload.campaign, payload.poutcome,
+                payload.euribor3m, round(probability, 4),
+            ])
+    except Exception:
+        pass  # monitoring must never break a live prediction request
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
@@ -143,6 +180,7 @@ def predict(payload: CustomerRequest):
         X_scaled = pd.DataFrame(SCALER.transform(X), columns=X.columns)
         prob = float(MODEL.predict_proba(X_scaled)[0, 1])
         recommendation = "yes - likely to subscribe, worth calling" if prob >= THRESHOLD else "no - unlikely to subscribe"
+        log_prediction(payload, prob)
         return PredictionResponse(
             subscription_probability=round(prob, 4),
             recommendation=recommendation,

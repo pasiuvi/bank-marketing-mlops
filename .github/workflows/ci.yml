@@ -1,0 +1,86 @@
+name: ML Pipeline CI/CD
+
+# This workflow runs automatically on every push or pull request to main.
+# It is the "Continuous Integration" half of CI/CD: it proves the pipeline
+# still trains successfully and the API still passes all automated tests
+# BEFORE any change is trusted enough to deploy.
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:  # allows manually triggering a run from the GitHub UI
+
+jobs:
+  train-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pandas numpy matplotlib seaborn scikit-learn xgboost imbalanced-learn shap joblib
+          pip install fastapi uvicorn pydantic
+          pip install pytest httpx mlflow
+
+      - name: Download the training dataset
+        # The dataset is not committed to the repo (kept out via .gitignore,
+        # standard practice for data files), so CI fetches the same public
+        # mirror used throughout this project.
+        run: |
+          mkdir -p data
+          curl -sSL "https://raw.githubusercontent.com/h2oai/h2o-2/master/smalldata/bank-additional-full.csv" -o data/bank-additional-full.csv
+          wc -l data/bank-additional-full.csv
+
+      - name: Run the retraining pipeline
+        # This both proves the pipeline still works end-to-end AND produces
+        # the model artifacts the test suite checks against.
+        working-directory: code
+        run: python retrain_pipeline.py
+
+      - name: Run automated tests
+        working-directory: code
+        run: python -m pytest tests/ -v
+
+      - name: Upload trained model as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: trained-model-${{ github.sha }}
+          path: outputs/models/
+          retention-days: 14
+
+  build-docker-image:
+    needs: train-and-test  # only build the image if training + tests passed
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Download trained model from previous job
+        uses: actions/download-artifact@v4
+        with:
+          name: trained-model-${{ github.sha }}
+          path: code/05_api/models
+
+      - name: Build Docker image
+        working-directory: code/05_api
+        run: docker build -t bank-marketing-api:${{ github.sha }} .
+
+      # Pushing to AWS ECR and updating the live ECS service would go here
+      # in a fully automated setup, using the aws-actions/amazon-ecr-login
+      # and aws-actions/amazon-ecs-deploy-task-definition actions, with AWS
+      # credentials stored securely as encrypted GitHub Actions secrets
+      # (never committed to the repo). This step is intentionally left as
+      # a manual trigger for this coursework submission, since it requires
+      # live AWS credentials to be configured in the repository settings.

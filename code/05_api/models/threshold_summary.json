@@ -1,8 +1,5 @@
 {
   "best_model": "Random Forest",
-  "best_threshold": 0.7200000000000001,
-  "f1_default_threshold": 0.6246719160104987,
-  "f1_tuned_threshold": 0.6590584878744651,
-  "precision_tuned": 0.5897872340425532,
-  "recall_tuned": 0.7467672413793104
+  "best_threshold": 0.5,
+  "f1_default_threshold": 0.6387382947264663
 }

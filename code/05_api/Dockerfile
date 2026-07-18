@@ -18,6 +18,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 # copy the application code and the trained model artifacts
 COPY main.py .
 COPY models/ ./models/
+COPY static/ ./static/
 
 EXPOSE 8000
 

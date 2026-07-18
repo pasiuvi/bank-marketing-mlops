@@ -15,7 +15,7 @@ uvicorn[standard]
 pydantic
 
 # MLOps additions: experiment tracking, testing, monitoring
-mlflow
+mlflow-skinny<3
 pytest
 httpx
 scipy

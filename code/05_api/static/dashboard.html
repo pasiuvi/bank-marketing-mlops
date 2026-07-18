@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Term Deposit Predictor</title>
+<style>
+  :root {
+    --blue: #2b6cb0;
+    --blue-dark: #1a4971;
+    --green: #2f855a;
+    --red: #c53030;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #1a202c;
+    --muted: #718096;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    margin: 0;
+    padding: 32px 16px;
+    color: var(--text);
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 28px; }
+  header h1 { font-size: 26px; margin: 0 0 6px; color: var(--blue-dark); }
+  header p { color: var(--muted); margin: 0; font-size: 14px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 16px; }
+
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #2d3748; }
+  .field input, .field select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fff;
+  }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  button {
+    width: 100%;
+    padding: 13px;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  button:hover { background: var(--blue-dark); }
+  button:disabled { background: #a0aec0; cursor: not-allowed; }
+
+  #result { display: none; }
+  #result.show { display: block; }
+
+  .verdict {
+    text-align: center;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+  }
+  .verdict.yes { background: #f0fff4; border: 1px solid #9ae6b4; }
+  .verdict.no { background: #fff5f5; border: 1px solid #feb2b2; }
+  .verdict .big { font-size: 32px; font-weight: 700; }
+  .verdict.yes .big { color: var(--green); }
+  .verdict.no .big { color: var(--red); }
+  .verdict .sub { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+  .bar-outer { background: #e2e8f0; border-radius: 999px; height: 26px; overflow: hidden; margin: 16px 0 6px; }
+  .bar-inner {
+    height: 100%; border-radius: 999px;
+    display: flex; align-items: center; justify-content: flex-end;
+    color: #fff; font-size: 12px; font-weight: 700; padding-right: 10px;
+    transition: width 0.6s ease;
+  }
+  .bar-caption { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .threshold-note { font-size: 12px; color: var(--muted); text-align: center; margin-top: 10px; }
+
+  .placeholder { color: var(--muted); font-size: 14px; text-align: center; padding: 40px 10px; }
+  .error { background: #fff5f5; border: 1px solid #feb2b2; color: var(--red); padding: 12px; border-radius: 8px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Term Deposit Subscription Predictor</h1>
+    <p>Enter a customer's details to see how likely they are to subscribe to a term deposit.</p>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Customer Details</h2>
+      <form id="predictForm">
+        <div class="row2">
+          <div class="field"><label>Age</label><input type="number" id="age" value="41" required></div>
+          <div class="field"><label>Job</label>
+            <select id="job">
+              <option value="admin.">Admin</option>
+              <option value="technician">Technician</option>
+              <option value="services">Services</option>
+              <option value="management">Management</option>
+              <option value="retired">Retired</option>
+              <option value="student">Student</option>
+              <option value="blue-collar">Blue-collar</option>
+              <option value="unemployed">Unemployed</option>
+              <option value="self-employed">Self-employed</option>
+              <option value="entrepreneur">Entrepreneur</option>
+              <option value="housemaid">Housemaid</option>
+              <option value="unknown">Unknown</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Marital Status</label>
+            <select id="marital"><option value="married">Married</option><option value="single">Single</option><option value="divorced">Divorced</option></select>
+          </div>
+          <div class="field"><label>Education</label>
+            <select id="education">
+              <option value="university.degree">University degree</option>
+              <option value="high.school">High school</option>
+              <option value="professional.course">Professional course</option>
+              <option value="basic.9y">Basic (9y)</option>
+              <option value="basic.6y">Basic (6y)</option>
+              <option value="basic.4y">Basic (4y)</option>
+              <option value="illiterate">Illiterate</option>
+              <option value="unknown">Unknown</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Has Housing Loan?</label><select id="housing"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
+          <div class="field"><label>Has Personal Loan?</label><select id="loan"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Credit in Default?</label><select id="default"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Unknown</option></select></div>
+          <div class="field"><label>Contact Type</label><select id="contact"><option value="cellular">Cellular</option><option value="telephone">Telephone</option></select></div>
+        </div>
+
+        <h2 style="margin-top:22px">Call &amp; Campaign Info</h2>
+        <div class="row2">
+          <div class="field"><label>Last Call Duration (seconds)</label><input type="number" id="duration" value="250" required></div>
+          <div class="field"><label>Contacts This Campaign</label><input type="number" id="campaign" value="1" required></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Days Since Last Contact (999 = never)</label><input type="number" id="pdays" value="999" required></div>
+          <div class="field"><label>Prior Contacts</label><input type="number" id="previous" value="0" required></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Previous Outcome</label>
+            <select id="poutcome"><option value="nonexistent">No previous campaign</option><option value="success">Success</option><option value="failure">Failure</option></select>
+          </div>
+          <div class="field"><label>Month of Contact</label>
+            <select id="month"><option>jan</option><option>feb</option><option>mar</option><option>apr</option><option selected>may</option><option>jun</option><option>jul</option><option>aug</option><option>sep</option><option>oct</option><option>nov</option><option>dec</option></select>
+          </div>
+        </div>
+        <div class="field"><label>Day of Week</label>
+          <select id="day_of_week"><option value="mon">Monday</option><option value="tue">Tuesday</option><option value="wed">Wednesday</option><option value="thu">Thursday</option><option value="fri">Friday</option></select>
+        </div>
+
+        <h2 style="margin-top:22px">Current Economic Indicators</h2>
+        <div class="row2">
+          <div class="field"><label>Employment Variation Rate</label><input type="number" step="0.1" id="empvarrate" value="1.1" required></div>
+          <div class="field"><label>Consumer Price Index</label><input type="number" step="0.001" id="cpi" value="93.994" required></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Consumer Confidence Index</label><input type="number" step="0.1" id="cci" value="-36.4" required></div>
+          <div class="field"><label>Euribor 3-Month Rate</label><input type="number" step="0.001" id="euribor" value="4.857" required></div>
+        </div>
+        <div class="field"><label>Number Employed (thousands)</label><input type="number" step="0.1" id="nremployed" value="5191.0" required></div>
+
+        <button type="submit" id="submitBtn">Predict Subscription Likelihood</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Prediction Result</h2>
+      <div id="placeholder" class="placeholder">Fill in the form and click "Predict" to see a result here.</div>
+      <div id="errorBox" class="error" style="display:none;"></div>
+      <div id="result">
+        <div class="verdict" id="verdictBox">
+          <div class="big" id="verdictText">-</div>
+          <div class="sub" id="verdictSub">-</div>
+        </div>
+        <div class="bar-outer"><div class="bar-inner" id="probBar">0%</div></div>
+        <div class="bar-caption"><span>0%</span><span>100%</span></div>
+        <div class="threshold-note" id="thresholdNote"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.getElementById('predictForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  const placeholder = document.getElementById('placeholder');
+  const result = document.getElementById('result');
+  const errorBox = document.getElementById('errorBox');
+  btn.disabled = true;
+  btn.textContent = 'Predicting...';
+  errorBox.style.display = 'none';
+  result.classList.remove('show');
+
+  const payload = {
+    age: parseInt(document.getElementById('age').value),
+    job: document.getElementById('job').value,
+    marital: document.getElementById('marital').value,
+    education: document.getElementById('education').value,
+    default: document.getElementById('default').value,
+    housing: document.getElementById('housing').value,
+    loan: document.getElementById('loan').value,
+    contact: document.getElementById('contact').value,
+    month: document.getElementById('month').value,
+    day_of_week: document.getElementById('day_of_week').value,
+    duration: parseFloat(document.getElementById('duration').value),
+    campaign: parseInt(document.getElementById('campaign').value),
+    pdays: parseInt(document.getElementById('pdays').value),
+    previous: parseInt(document.getElementById('previous').value),
+    poutcome: document.getElementById('poutcome').value,
+    "emp.var.rate": parseFloat(document.getElementById('empvarrate').value),
+    "cons.price.idx": parseFloat(document.getElementById('cpi').value),
+    "cons.conf.idx": parseFloat(document.getElementById('cci').value),
+    euribor3m: parseFloat(document.getElementById('euribor').value),
+    "nr.employed": parseFloat(document.getElementById('nremployed').value),
+  };
+
+  try {
+    const res = await fetch('/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Prediction failed');
+
+    const pct = Math.round(data.subscription_probability * 100);
+    const isYes = data.recommendation.startsWith('yes');
+
+    document.getElementById('verdictBox').className = 'verdict ' + (isYes ? 'yes' : 'no');
+    document.getElementById('verdictText').textContent = isYes ? 'LIKELY TO SUBSCRIBE' : 'UNLIKELY TO SUBSCRIBE';
+    document.getElementById('verdictSub').textContent = data.recommendation;
+
+    const bar = document.getElementById('probBar');
+    bar.style.width = pct + '%';
+    bar.textContent = pct + '%';
+    bar.style.background = isYes ? 'var(--green)' : 'var(--red)';
+
+    document.getElementById('thresholdNote').textContent =
+      'Decision threshold: ' + Math.round(data.threshold_used * 100) + '% (calls above this line are recommended)';
+
+    placeholder.style.display = 'none';
+    result.classList.add('show');
+  } catch (err) {
+    errorBox.textContent = 'Error: ' + err.message;
+    errorBox.style.display = 'block';
+    placeholder.style.display = 'none';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Predict Subscription Likelihood';
+  }
+});
+</script>
+</body>
+</html>

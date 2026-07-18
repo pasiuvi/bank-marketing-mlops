@@ -22,6 +22,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 app = FastAPI(
@@ -135,9 +136,14 @@ def build_features(payload: CustomerRequest) -> pd.DataFrame:
     return df_model
 
 
-@app.get("/")
+@app.get("/", response_class=HTMLResponse)
 def root():
-    return {"message": "Bank Term Deposit Prediction API is running. Visit /docs to test it."}
+    """Serves the staff-facing dashboard as the landing page. The raw API
+    (for developers/other systems) is still fully available at /predict,
+    and interactive API docs remain at /docs."""
+    dashboard_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "dashboard.html")
+    with open(dashboard_path) as f:
+        return HTMLResponse(content=f.read())
 
 
 LOG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "monitoring", "logs")

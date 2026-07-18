@@ -1,0 +1,21 @@
+# Core ML pipeline (Tasks 2-5)
+pandas
+numpy
+matplotlib
+seaborn
+scikit-learn
+xgboost
+imbalanced-learn
+shap
+joblib
+
+# API (Task 6)
+fastapi
+uvicorn[standard]
+pydantic
+
+# MLOps additions: experiment tracking, testing, monitoring
+mlflow
+pytest
+httpx
+scipy
